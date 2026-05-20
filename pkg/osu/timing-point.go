@@ -28,7 +28,7 @@ func (b timingPointSorter) Less(i, j int) bool { return b[i].Offset < b[j].Offse
 func (b timingPointSorter) Swap(i, j int)      { b[i], b[j] = b[j], b[i] }
 
 func sortTimingPoints(b []TimingPoint) {
-	sort.Sort(timingPointSorter(b))
+	sort.Stable(timingPointSorter(b))
 }
 
 // Gets the timing point affecting a specific offset.
