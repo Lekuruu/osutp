@@ -23,6 +23,10 @@ type HttpStatusError struct {
 	body       string
 }
 
+func (err *HttpStatusError) StatusCode() int {
+	return err.statusCode
+}
+
 func (err *HttpStatusError) Error() string {
 	if err.body == "" {
 		return fmt.Sprintf("unexpected status %d from %s", err.statusCode, err.url)

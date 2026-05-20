@@ -16,6 +16,7 @@ type Importer interface {
 	ImportUsersFromRankings(page int, state *common.State) (int, error)
 	ImportBeatmapsByDifficulty(page int, state *common.State) (int, error)
 	ImportBeatmapsByDate(page int, state *common.State) (int, error)
+	FetchBeatmapFile(beatmapID int) ([]byte, error)
 
 	EnqueueUserUpdate(userID int, state *common.State) error
 	ListenForServerUpdates(state *common.State) error

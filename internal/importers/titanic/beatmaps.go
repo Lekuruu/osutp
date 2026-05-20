@@ -211,7 +211,7 @@ func (importer *TitanicImporter) importBeatmapFromModel(beatmap *BeatmapModel, f
 		return beatmapEntry, nil
 	}
 
-	file, err := importer.fetchBeatmapFile(beatmap.ID)
+	file, err := importer.FetchBeatmapFile(beatmap.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -264,7 +264,7 @@ func (importer *TitanicImporter) fetchBeatmapsetById(beatmapsetId int) (*Beatmap
 	return &beatmapset, nil
 }
 
-func (importer *TitanicImporter) fetchBeatmapFile(beatmapId int) ([]byte, error) {
+func (importer *TitanicImporter) FetchBeatmapFile(beatmapId int) ([]byte, error) {
 	url := fmt.Sprintf("%s/beatmaps/%d/file", importer.ApiUrl, beatmapId)
 	return importer.GetBytes(url)
 }
