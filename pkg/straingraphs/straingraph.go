@@ -29,7 +29,7 @@ var (
 	axisColor       = color.RGBA{R: 70, G: 70, B: 70, A: 255}
 	speedLineColor  = color.RGBA{R: 220, G: 220, B: 0, A: 255}
 	aimLineColor    = color.RGBA{R: 150, G: 150, B: 255, A: 255}
-	speedGuideColor = color.RGBA{R: 150, G: 150, B: 0, A: 155}
+	speedGuideColor = color.RGBA{R: 155, G: 155, B: 0, A: 215}
 	aimGuideColor   = color.RGBA{R: 50, G: 50, B: 255, A: 155}
 	timeLabelColor  = color.RGBA{R: 0, G: 0, B: 40, A: 255}
 )

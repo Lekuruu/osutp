@@ -52,8 +52,8 @@ func RenderData(data *Data, opts ...Option) *image.RGBA {
 	drawSeries(img, data.Aim, data.Duration, maxValue, options, aimLineColor)
 	drawSeries(img, data.Speed, data.Duration, maxValue, options, speedLineColor)
 
-	drawLabel(img, options.FontFace, formatFactor(data.MaxSpeed), speedLineColor, options.PlotRight+5, speedY+3)
-	drawLabel(img, options.FontFace, formatFactor(data.MaxAim), aimLineColor, options.PlotRight+5, aimY+3)
+	drawLabel(img, options.FontFace, formatFactor(data.MaxSpeed), speedGuideColor, options.PlotRight+5, speedY+3)
+	drawLabel(img, options.FontFace, formatFactor(data.MaxAim), aimGuideColor, options.PlotRight+5, aimY+3)
 
 	return img
 }
