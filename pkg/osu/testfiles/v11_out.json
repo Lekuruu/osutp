@@ -15147,7 +15147,7 @@
 			"duration": 334,
 			"curveType": "pass-through",
 			"endPosition": [
-				344,
+				345,
 				88
 			],
 			"edges": [
@@ -15252,7 +15252,7 @@
 			"curveType": "pass-through",
 			"endPosition": [
 				28,
-				160
+				159
 			],
 			"edges": [
 				{

@@ -1,6 +1,7 @@
 package tp
 
 import (
+	"errors"
 	"math"
 	"sort"
 
@@ -56,6 +57,23 @@ type DifficultyCalculationResult struct {
 	SliderTickRate    float64 `json:"sliderTickRate"`
 }
 
+// StrainPoint is one calculated speed/aim sample on the beatmap timeline.
+type StrainPoint struct {
+	Time  float64
+	Speed float64
+	Aim   float64
+}
+
+// StrainData contains the raw strain timeline used by graph renderers.
+type StrainData struct {
+	Points      []StrainPoint
+	MaxSpeed    float64
+	MaxAim      float64
+	Duration    float64
+	TimeRate    float64
+	ObjectCount int
+}
+
 func (result *DifficultyCalculationResult) Level() float64 {
 	speedLevel := result.SpeedLevel()
 	aimLevel := result.AimLevel()
@@ -81,24 +99,8 @@ type BeatmapDifficultyAdjustment struct {
 
 // CalculateDifficulty calculates the difficulty of a beatmap with given mods
 func CalculateDifficulty(beatmap *osu.Beatmap, mods uint32) *DifficultyCalculationResult {
-	// Adjust beatmap attributes, based on relevant mods
-	adjustment := adjustDifficulty(beatmap, mods)
-
-	// Fill our custom tpHitObject class, that carries additional information
-	tpHitObjects := make([]*TpHitObject, 0, len(beatmap.HitObjects))
-	circleRadius := playfieldWidth / 16.0 * (1.0 - 0.7*(adjustment.CircleSize-5.0)/5.0)
-
-	for _, hitObject := range beatmap.HitObjects {
-		tpHitObjects = append(tpHitObjects, NewTpHitObject(hitObject, circleRadius, beatmap))
-	}
-
-	// Sort tpHitObjects by StartTime of the HitObjects - just to make sure
-	sort.Slice(tpHitObjects, func(i, j int) bool {
-		return tpHitObjects[i].HitObject.StartTime < tpHitObjects[j].HitObject.StartTime
-	})
-
-	// Calculate strain values
-	if !calculateStrainValues(tpHitObjects, adjustment.TimeRate) {
+	tpHitObjects, adjustment, err := prepareTpHitObjects(beatmap, mods)
+	if err != nil {
 		return nil
 	}
 
@@ -150,6 +152,73 @@ func CalculateDifficulty(beatmap *osu.Beatmap, mods uint32) *DifficultyCalculati
 		HpDrainRate:       float32(adjustment.HpDrainRate),
 		OverallDifficulty: float32(adjustment.OverallDifficulty),
 	}
+}
+
+// CalculateStrainData calculates the raw speed and aim strain timeline.
+func CalculateStrainData(beatmap *osu.Beatmap, mods uint32) (*StrainData, error) {
+	tpHitObjects, adjustment, err := prepareTpHitObjects(beatmap, mods)
+	if err != nil {
+		return nil, err
+	}
+
+	data := &StrainData{
+		Points:      make([]StrainPoint, 0, len(tpHitObjects)),
+		TimeRate:    adjustment.TimeRate,
+		ObjectCount: len(tpHitObjects),
+	}
+
+	for _, object := range tpHitObjects {
+		sampleTime := float64(object.HitObject.StartTime) / adjustment.TimeRate / 1000.0
+		speed := object.Strains[int(DifficultyTypeSpeed)]
+		aim := object.Strains[int(DifficultyTypeAim)]
+
+		data.Points = append(data.Points, StrainPoint{
+			Time:  sampleTime,
+			Speed: speed,
+			Aim:   aim,
+		})
+		data.MaxSpeed = math.Max(data.MaxSpeed, speed)
+		data.MaxAim = math.Max(data.MaxAim, aim)
+
+		endTime := getEndTime(object.HitObject)
+		data.Duration = math.Max(data.Duration, float64(endTime)/adjustment.TimeRate/1000.0)
+	}
+
+	if data.Duration <= 0 && len(data.Points) > 0 {
+		data.Duration = data.Points[len(data.Points)-1].Time
+	}
+	if data.Duration <= 0 {
+		data.Duration = 1
+	}
+
+	return data, nil
+}
+
+func prepareTpHitObjects(beatmap *osu.Beatmap, mods uint32) ([]*TpHitObject, *BeatmapDifficultyAdjustment, error) {
+	if beatmap == nil {
+		return nil, nil, errors.New("tp: beatmap is nil")
+	}
+	if len(beatmap.HitObjects) == 0 {
+		return nil, nil, errors.New("tp: beatmap has no hit objects")
+	}
+
+	adjustment := adjustDifficulty(beatmap, mods)
+	circleRadius := playfieldWidth / 16.0 * (1.0 - 0.7*(adjustment.CircleSize-5.0)/5.0)
+
+	tpHitObjects := make([]*TpHitObject, 0, len(beatmap.HitObjects))
+	for _, hitObject := range beatmap.HitObjects {
+		tpHitObjects = append(tpHitObjects, NewTpHitObject(hitObject, circleRadius, beatmap))
+	}
+
+	sort.Slice(tpHitObjects, func(i, j int) bool {
+		return tpHitObjects[i].HitObject.StartTime < tpHitObjects[j].HitObject.StartTime
+	})
+
+	if !calculateStrainValues(tpHitObjects, adjustment.TimeRate) {
+		return nil, nil, errors.New("tp: failed to calculate strain values")
+	}
+
+	return tpHitObjects, adjustment, nil
 }
 
 func mapDifficultyRange(difficulty, min, mid, max float64) float64 {

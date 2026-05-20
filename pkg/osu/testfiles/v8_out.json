@@ -3037,7 +3037,7 @@
 			"curveType": "linear",
 			"endPosition": [
 				311,
-				262
+				123
 			],
 			"edges": [
 				{
@@ -5106,8 +5106,8 @@
 			"duration": 193,
 			"curveType": "bezier",
 			"endPosition": [
-				447,
-				191
+				448,
+				192
 			],
 			"edges": [
 				{

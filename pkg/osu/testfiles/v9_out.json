@@ -7523,7 +7523,7 @@
 			"curveType": "bezier",
 			"endPosition": [
 				480,
-				258
+				256
 			],
 			"edges": [
 				{
@@ -7575,7 +7575,7 @@
 			"curveType": "bezier",
 			"endPosition": [
 				336,
-				338
+				336
 			],
 			"edges": [
 				{
@@ -7919,7 +7919,7 @@
 			"curveType": "bezier",
 			"endPosition": [
 				112,
-				242
+				240
 			],
 			"edges": [
 				{
@@ -8626,7 +8626,7 @@
 			"duration": 250,
 			"curveType": "bezier",
 			"endPosition": [
-				39,
+				40,
 				256
 			],
 			"edges": [
@@ -8684,7 +8684,7 @@
 			"duration": 250,
 			"curveType": "bezier",
 			"endPosition": [
-				39,
+				40,
 				136
 			],
 			"edges": [
@@ -8742,7 +8742,7 @@
 			"duration": 250,
 			"curveType": "bezier",
 			"endPosition": [
-				103,
+				104,
 				40
 			],
 			"edges": [
@@ -17505,7 +17505,7 @@
 			"duration": 334,
 			"curveType": "bezier",
 			"endPosition": [
-				199,
+				200,
 				304
 			],
 			"edges": [
@@ -19599,7 +19599,7 @@
 			"curveType": "bezier",
 			"endPosition": [
 				256,
-				110
+				112
 			],
 			"edges": [
 				{
