@@ -109,7 +109,10 @@ func NewTpHitObject(hitObject osu.HitObject, circleRadius float64, beatmap *osu.
 		// Not sure if this is correct, but here we do not need 100% exact values. This comes pretty darn close in my tests.
 		sliderFollowCircleRadius := circleRadius * 3
 
-		segmentLength := hitObject.PixelLength / float64(hitObject.RepeatCount)
+		segmentLength := float64(hitObject.Duration) / float64(hitObject.RepeatCount)
+		if segmentLength <= 0 {
+			segmentLength = float64(getEndTime(hitObject)-hitObject.StartTime) / float64(hitObject.RepeatCount)
+		}
 		segmentEndTime := float64(hitObject.StartTime) + segmentLength
 
 		// For simplifying this step we use actual osu! coordinates and simply scale the length, that we obtain by the ScalingFactor later
@@ -181,33 +184,10 @@ func (obj *TpHitObject) CalculateStrains(previousHitObject *TpHitObject, timeRat
 	obj.calculateSpecificStrain(previousHitObject, DifficultyTypeAim, timeRate)
 }
 
-// positionAtTime returns the position of a hit object at a given time
-// For sliders, this linearly interpolates between start and end position
+// positionAtTime returns the position of a hit object at a given time.
 func positionAtTime(hitObject osu.HitObject, time int) Vector2 {
-	hitObjectType := NewHitObjectType(hitObject)
-	if hitObjectType&HitObjectTypeSlider == 0 {
-		return getStartPosition(hitObject)
-	}
-
-	// Simple linear interpolation for sliders,
-	// which should match the C# service
-	if time <= hitObject.StartTime {
-		return getStartPosition(hitObject)
-	}
-
-	endTime := getEndTime(hitObject)
-	if time >= endTime {
-		return getEndPosition(hitObject)
-	}
-
-	// Linear interpolation
-	startPos := getStartPosition(hitObject)
-	endPos := getEndPosition(hitObject)
-	progress := float64(time-hitObject.StartTime) / float64(endTime-hitObject.StartTime)
-	return Vector2{
-		X: startPos.X + (endPos.X-startPos.X)*progress,
-		Y: startPos.Y + (endPos.Y-startPos.Y)*progress,
-	}
+	point := osu.PositionAtTime(hitObject, time)
+	return Vector2{X: point.X, Y: point.Y}
 }
 
 func (obj *TpHitObject) calculateSpecificStrain(previousHitObject *TpHitObject, diffType DifficultyType, timeRate float64) {
