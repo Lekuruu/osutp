@@ -3,11 +3,13 @@ package banners
 import (
 	"image"
 	"os"
+	"time"
 
+	"github.com/Lekuruu/osutp/internal/caching"
 	"golang.org/x/image/draw"
 )
 
-var imageCache = make(map[string]image.Image)
+var imageCache = caching.New[string, image.Image](time.Hour)
 
 func loadImage(location string) (image.Image, error) {
 	// Load the flag image from the specified location
@@ -26,17 +28,9 @@ func loadImage(location string) (image.Image, error) {
 }
 
 func loadImageCached(location string) (image.Image, error) {
-	if img, ok := imageCache[location]; ok {
-		return img, nil
-	}
-
-	img, err := loadImage(location)
-	if err != nil {
-		return nil, err
-	}
-
-	imageCache[location] = img
-	return img, nil
+	return imageCache.GetOrLoad(location, func() (image.Image, error) {
+		return loadImage(location)
+	})
 }
 
 func resizeImage(img image.Image, scale float64) image.Image {
