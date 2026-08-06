@@ -16,15 +16,16 @@ var curveTypes = map[string]string{
 
 // HitObject represents an osu! hit object.
 type HitObject struct {
-	ObjectName  string    `json:"objectName"` // "slider", "spinner", "circle"
-	StartTime   int       `json:"startTime"`
-	EndTime     int       `json:"endTime"`     // Spinner only
-	RepeatCount int       `json:"repeatCount"` // Sliders only
-	PixelLength float64   `json:"pixelLength"` // Sliders only
-	Points      []Point   `json:"points"`      // Sliders only
-	Duration    int       `json:"duration"`    // Sliders only
-	CurveType   string    `json:"curveType"`   // Sliders only, "catmull", "bezier", "linear", "pass-through"
-	EndPosition Point     `json:"endPosition"` // Sliders only
+	ObjectName  string  `json:"objectName"` // "slider", "spinner", "circle"
+	StartTime   int     `json:"startTime"`
+	EndTime     int     `json:"endTime"`     // Spinner only
+	RepeatCount int     `json:"repeatCount"` // Sliders only
+	PixelLength float64 `json:"pixelLength"` // Sliders only
+	Points      []Point `json:"points"`      // Sliders only
+	Duration    int     `json:"duration"`    // Sliders only
+	CurveType   string  `json:"curveType"`   // Sliders only, "catmull", "bezier", "linear", "pass-through"
+	EndPosition Point   `json:"endPosition"` // Sliders only
+	sliderPath  []Point
 	Edges       []Edge    `json:"edges"`
 	NewCombo    bool      `json:"newCombo"`
 	SoundTypes  []string  `json:"soundTypes"` // contains "whistle", "finish", "clap", "normal"
@@ -193,7 +194,8 @@ func (b *Beatmap) parseHitObject(line string) (err error) {
 			h.Edges = append(h.Edges, edge)
 		}
 		// get coordinates of the slider endpoint
-		endPoint := getSliderEndPoint(h.CurveType, float64(h.PixelLength), h.Points)
+		h.sliderPath = buildSliderPath(h.CurveType, h.Points)
+		endPoint := getSliderEndPoint(h.CurveType, float64(h.PixelLength), h.Points, h.sliderPath)
 		if endPoint.X != 0 && endPoint.Y != 0 {
 			h.EndPosition = Point{math.Trunc(endPoint.X + 0.5), math.Trunc(endPoint.Y + 0.5)}
 		} else {

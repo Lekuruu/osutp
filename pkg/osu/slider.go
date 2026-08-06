@@ -2,15 +2,10 @@ package osu
 
 import (
 	"math"
-	"strconv"
-	"strings"
-	"sync"
 )
 
-var sliderPathCache sync.Map
-
-func getSliderEndPoint(sliderType string, sliderLength float64, points []Point) Point {
-	return PointAtSliderDistance(sliderType, sliderLength, points)
+func getSliderEndPoint(sliderType string, sliderLength float64, points, path []Point) Point {
+	return pointAtSliderDistance(sliderType, sliderLength, points, path)
 }
 
 // PositionAtTime returns the clickable position of a hit object at the given
@@ -20,7 +15,7 @@ func PositionAtTime(hitObject HitObject, time int) Point {
 		return hitObject.Position
 	}
 	if hitObject.Duration <= 0 || hitObject.PixelLength <= 0 {
-		return PointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength, hitObject.Points)
+		return pointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength, hitObject.Points, hitObject.sliderPath)
 	}
 
 	elapsed := float64(time - hitObject.StartTime)
@@ -31,7 +26,7 @@ func PositionAtTime(hitObject HitObject, time int) Point {
 		if hitObject.RepeatCount%2 == 0 {
 			return hitObject.Position
 		}
-		return PointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength, hitObject.Points)
+		return pointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength, hitObject.Points, hitObject.sliderPath)
 	}
 
 	spanDuration := float64(hitObject.Duration) / float64(hitObject.RepeatCount)
@@ -47,12 +42,16 @@ func PositionAtTime(hitObject HitObject, time int) Point {
 	if span%2 == 1 {
 		progress = 1 - progress
 	}
-	return PointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength*progress, hitObject.Points)
+	return pointAtSliderDistance(hitObject.CurveType, hitObject.PixelLength*progress, hitObject.Points, hitObject.sliderPath)
 }
 
 // PointAtSliderDistance resolves a point along a slider curve at an osu!pixel
 // distance from the curve start.
 func PointAtSliderDistance(sliderType string, sliderLength float64, points []Point) Point {
+	return pointAtSliderDistance(sliderType, sliderLength, points, nil)
+}
+
+func pointAtSliderDistance(sliderType string, sliderLength float64, points, path []Point) Point {
 	if len(points) < 2 {
 		return Point{}
 	}
@@ -64,17 +63,17 @@ func PointAtSliderDistance(sliderType string, sliderLength float64, points []Poi
 	default:
 		return Point{}
 	case "linear":
-		return pointAtPathDistance(sliderType, points, sliderLength)
+		return pointAtPathDistance(sliderType, points, sliderLength, path)
 	case "catmull":
-		return pointAtPathDistance(sliderType, points, sliderLength)
+		return pointAtPathDistance(sliderType, points, sliderLength, path)
 	case "bezier":
-		return pointAtPathDistance(sliderType, points, sliderLength)
+		return pointAtPathDistance(sliderType, points, sliderLength, path)
 	case "pass-through":
 		if len(points) < 3 {
-			return pointAtPathDistance("bezier", points, sliderLength)
+			return pointAtPathDistance("bezier", points, sliderLength, nil)
 		}
 		if len(points) > 3 {
-			return PointAtSliderDistance("bezier", sliderLength, points)
+			return pointAtSliderDistance("bezier", sliderLength, points, nil)
 		}
 		var (
 			p1 = points[0]
@@ -83,11 +82,11 @@ func PointAtSliderDistance(sliderType string, sliderLength float64, points []Poi
 		)
 		if (p1.Y == p2.Y && p2.Y == p3.Y) || (p1.X == p2.X && p2.X == p3.X) {
 			// 3 aligned points have no curve circle
-			return pointAtPathDistance("bezier", points, sliderLength)
+			return pointAtPathDistance("bezier", points, sliderLength, nil)
 		}
 		circumCircle := getCircumCircle(p1, p2, p3)
 		if circumCircle.R == 0 || math.IsNaN(circumCircle.R) || math.IsInf(circumCircle.R, 0) {
-			return pointAtPathDistance("bezier", points, sliderLength)
+			return pointAtPathDistance("bezier", points, sliderLength, nil)
 		}
 		radians := sliderLength / circumCircle.R
 		if isLeft(p1, p2, p3) {
@@ -97,36 +96,15 @@ func PointAtSliderDistance(sliderType string, sliderLength float64, points []Poi
 	}
 }
 
-func pointAtPathDistance(sliderType string, points []Point, sliderLength float64) Point {
-	path := cachedSliderPath(sliderType, points)
+func pointAtPathDistance(sliderType string, points []Point, sliderLength float64, path []Point) Point {
+	if len(path) == 0 {
+		path = buildSliderPath(sliderType, points)
+	}
 	if len(path) == 0 {
 		return Point{}
 	}
 	point, _, _ := pointAtDistanceArray(path, sliderLength)
 	return point
-}
-
-func cachedSliderPath(sliderType string, points []Point) []Point {
-	key := sliderPathKey(sliderType, points)
-	if cached, ok := sliderPathCache.Load(key); ok {
-		return cached.([]Point)
-	}
-
-	path := buildSliderPath(sliderType, points)
-	sliderPathCache.Store(key, path)
-	return path
-}
-
-func sliderPathKey(sliderType string, points []Point) string {
-	var b strings.Builder
-	b.WriteString(sliderType)
-	for _, point := range points {
-		b.WriteByte('|')
-		b.WriteString(strconv.FormatFloat(point.X, 'f', 3, 64))
-		b.WriteByte(':')
-		b.WriteString(strconv.FormatFloat(point.Y, 'f', 3, 64))
-	}
-	return b.String()
 }
 
 func buildSliderPath(sliderType string, points []Point) []Point {
