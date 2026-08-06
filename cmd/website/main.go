@@ -56,6 +56,7 @@ func main() {
 	if state == nil {
 		return
 	}
+	defer state.Close()
 
 	log.SetFlags(0)
 	log.SetOutput(state.Logger)

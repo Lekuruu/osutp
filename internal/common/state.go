@@ -15,6 +15,28 @@ type State struct {
 	Extensions map[string]any
 }
 
+func (state *State) Close() {
+	if state == nil || state.Database == nil {
+		return
+	}
+
+	if err := state.Database.Exec("PRAGMA optimize;").Error; err != nil && state.Logger != nil {
+		state.Logger.Logf("Failed to optimize database: %v", err)
+	}
+
+	if state.Config != nil && state.Config.Database.EnableWAL {
+		if err := state.Database.Exec("PRAGMA wal_checkpoint(FULL);").Error; err != nil && state.Logger != nil {
+			state.Logger.Logf("Failed to checkpoint database WAL: %v", err)
+		}
+	}
+
+	db, err := state.Database.DB()
+	if err != nil {
+		return
+	}
+	db.Close()
+}
+
 func NewState() *State {
 	config, err := LoadConfig()
 	if err != nil {

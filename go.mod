@@ -11,6 +11,7 @@ require (
 	github.com/gorilla/mux v1.8.1
 	github.com/gorilla/websocket v1.5.3
 	github.com/kelseyhightower/envconfig v1.4.0
+	github.com/mattn/go-sqlite3 v1.14.44
 	github.com/robloxxa/go-osr v0.0.0-20211123221033-7939beb231d2
 	github.com/xeonx/timeago v1.0.0-rc5
 	golang.org/x/text v0.37.0
@@ -23,5 +24,4 @@ require (
 	github.com/itchio/lzma v0.0.0-20190703113020-d3e24e3e3d49 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
-	github.com/mattn/go-sqlite3 v1.14.44 // indirect
 )

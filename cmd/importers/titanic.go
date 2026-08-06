@@ -13,6 +13,7 @@ func main() {
 	if state == nil {
 		return
 	}
+	defer state.Close()
 
 	importer, err := importers.NewImporter(state.Config)
 	if err != nil {

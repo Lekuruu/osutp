@@ -7,13 +7,13 @@ type DatabaseConfig struct {
 	// Connection Pool Settings
 	MaxOpenConns    int `envconfig:"DB_MAX_OPEN_CONNS" default:"10"`
 	MaxIdleConns    int `envconfig:"DB_MAX_IDLE_CONNS" default:"5"`
-	ConnMaxLifetime int `envconfig:"DB_CONN_MAX_LIFETIME" default:"3600"` // in seconds
+	ConnMaxLifetime int `envconfig:"DB_CONN_MAX_LIFETIME" default:"0"` // in seconds; 0 keeps connections open
 
 	// SQLite Specific Settings
 	BusyTimeout int    `envconfig:"DB_BUSY_TIMEOUT" default:"5000"`  // milliseconds
 	JournalMode string `envconfig:"DB_JOURNAL_MODE" default:"WAL"`   // WAL, DELETE, TRUNCATE, PERSIST, MEMORY, OFF
 	Synchronous string `envconfig:"DB_SYNCHRONOUS" default:"NORMAL"` // OFF, NORMAL, FULL, EXTRA
-	CacheMode   string `envconfig:"DB_CACHE_MODE" default:"shared"`  // shared, private
+	CacheMode   string `envconfig:"DB_CACHE_MODE" default:"private"` // shared, private
 
 	// Performance Tuning
 	CacheSize         int  `envconfig:"DB_CACHE_SIZE" default:"-2000"` // negative = KB, positive = pages

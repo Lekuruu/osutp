@@ -1,12 +1,10 @@
 package database
 
 import (
-	"fmt"
 	"log"
 	"os"
 	"time"
 
-	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 )
@@ -28,15 +26,9 @@ func CreateSession(config DatabaseConfig) (*gorm.DB, error) {
 		journalMode = "DELETE"
 	}
 
-	dsn := fmt.Sprintf("%s?_journal_mode=%s&_busy_timeout=%d&_synchronous=%s&cache=%s",
-		config.Path,
-		journalMode,
-		config.BusyTimeout,
-		config.Synchronous,
-		config.CacheMode,
-	)
+	dsn := buildDatabaseDSN(config, journalMode)
 
-	db, err := gorm.Open(sqlite.Open(dsn), &gorm.Config{
+	db, err := gorm.Open(openDatabase(config, dsn), &gorm.Config{
 		Logger: gormLogger,
 	})
 	if err != nil {
@@ -49,14 +41,16 @@ func CreateSession(config DatabaseConfig) (*gorm.DB, error) {
 		return nil, err
 	}
 
+	success := false
+	defer func() {
+		if !success {
+			sqlDB.Close()
+		}
+	}()
+
 	sqlDB.SetMaxOpenConns(config.MaxOpenConns)
 	sqlDB.SetMaxIdleConns(config.MaxIdleConns)
 	sqlDB.SetConnMaxLifetime(time.Duration(config.ConnMaxLifetime) * time.Second)
-
-	// Apply additional sqlite performance settings
-	if err := applyPerformanceSettings(db, config); err != nil {
-		return nil, err
-	}
 
 	var models = []any{
 		&Page{},
@@ -75,30 +69,12 @@ func CreateSession(config DatabaseConfig) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := db.Exec("PRAGMA optimize=0x10002;").Error; err != nil {
+		return nil, err
+	}
 
+	success = true
 	return db, nil
-}
-
-func applyPerformanceSettings(db *gorm.DB, config DatabaseConfig) error {
-	if err := db.Exec(fmt.Sprintf("PRAGMA cache_size = %d;", config.CacheSize)).Error; err != nil {
-		return err
-	}
-
-	if config.EnableWAL {
-		if err := db.Exec(fmt.Sprintf("PRAGMA wal_autocheckpoint = %d;", config.WALAutoCheckpoint)).Error; err != nil {
-			return err
-		}
-	}
-
-	if err := db.Exec("PRAGMA mmap_size = 67108864;").Error; err != nil {
-		return err
-	}
-
-	if err := db.Exec("PRAGMA temp_store = MEMORY;").Error; err != nil {
-		return err
-	}
-
-	return nil
 }
 
 func CreateIndexes(db *gorm.DB) error {
