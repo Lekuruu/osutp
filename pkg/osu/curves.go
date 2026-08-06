@@ -31,7 +31,7 @@ func distanceFromPoints(array []Point) float64 {
 }
 
 func angleFromPoints(p1, p2 Point) float64 {
-	return math.Atan((p2.Y - p1.Y) / (p2.X - p1.X))
+	return math.Atan2(p2.Y-p1.Y, p2.X-p1.X)
 }
 
 func cartFromPol(r, teta float64) (float64, float64) {
@@ -56,9 +56,6 @@ func pointAtDistanceArray(arr []Point, dist float64) (Point, float64, int) {
 	}
 	angle := angleFromPoints(arr[i], arr[i+1])
 	x, y := cartFromPol(dist-d, angle)
-	if arr[i].X > arr[i+1].X {
-		return Point{arr[i].X - x, arr[i].Y - y}, angle, i
-	}
 	return Point{arr[i].X + x, arr[i].Y + y}, angle, i
 }
 
@@ -209,7 +206,7 @@ func (b catmull) at(x int, t float64) Point {
 		(-v1.X+3*v2.X-3*v3.X+v4.X)*(t*t*t) + (2*v1.X-5*v2.X+4*v3.X-v4.X)*t*t + (-v1.X+v3.X)*t + 2*v2.X,
 		(-v1.Y+3*v2.Y-3*v3.Y+v4.Y)*(t*t*t) + (2*v1.Y-5*v2.Y+4*v3.Y-v4.Y)*t*t + (-v1.Y+v3.Y)*t + 2*v2.Y,
 	}
-	return ret
+	return Point{X: ret.X / 2, Y: ret.Y / 2}
 }
 
 func (b *catmull) CalcPoints() {
