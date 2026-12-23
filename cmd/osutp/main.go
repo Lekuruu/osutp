@@ -66,14 +66,23 @@ func main() {
 		log.Fatalf("Failed to create importer: %v", err)
 		return
 	}
-	state.Extensions["importer"] = importer
 
 	// Server might have restarted while players were being updated
 	// without having their status reset
 	go ResetIsUpdatingStatus(state)
 
-	// Run the listener for auto-importing new scores
-	go importer.ListenForServerUpdates(state)
+	// ctx, cancel := context.WithCancel(context.Background())
+	// defer cancel()
+
+	if importer != nil {
+		state.Extensions["importer"] = importer
+
+		// Run the listener for auto-importing new scores
+		go importer.ListenForServerUpdates(state)
+
+		// Run the bulk importer in the background
+		// go importers.RunImportLoop(ctx, importer, state)
+	}
 
 	server := common.NewServer(
 		state.Config.Web.Host,

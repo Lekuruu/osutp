@@ -2,6 +2,7 @@ package importers
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/Lekuruu/osutp/internal/common"
 	"github.com/Lekuruu/osutp/internal/database"
@@ -22,10 +23,12 @@ type Importer interface {
 }
 
 func NewImporter(config *common.Config) (Importer, error) {
-	switch config.Server.Type {
+	switch strings.ToLower(strings.TrimSpace(config.Importer.Type)) {
 	case "titanic":
 		return titanic.NewTitanicImporter(config.Server.WebUrl, config.Server.ApiUrl), nil
+	case "none", "":
+		return nil, nil
 	default:
-		return nil, fmt.Errorf("unknown importer type: %s", config.Server.Type)
+		return nil, fmt.Errorf("unknown importer type: %s", config.Importer.Type)
 	}
 }

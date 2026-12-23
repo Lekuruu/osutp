@@ -1,6 +1,8 @@
 package common
 
 import (
+	"time"
+
 	"github.com/Lekuruu/osutp/internal/database"
 	"github.com/kelseyhightower/envconfig"
 )
@@ -11,11 +13,15 @@ type Config struct {
 		Port int    `envconfig:"WEB_PORT" default:"8080"`
 	}
 	Server struct {
-		Type         string `envconfig:"SERVER_TYPE" default:"titanic" validate:"oneof=titanic"`
 		WebUrl       string `envconfig:"SERVER_WEB_URL" default:"https://osu.titanic.sh"`
 		ApiUrl       string `envconfig:"SERVER_API_URL" default:"https://api.titanic.sh"`
 		ApiAuth      string `envconfig:"SERVER_API_AUTH" default:""`
 		ApiEventsUrl string `envconfig:"SERVER_API_EVENTS_URL" default:"wss://api.titanic.sh/events/ws"`
+	}
+	Importer struct {
+		Type            string        `envconfig:"IMPORTER_TYPE" default:"titanic" validate:"oneof=titanic none"`
+		Interval        time.Duration `envconfig:"IMPORTER_INTERVAL" default:"24h"`
+		ConcurrentPages int           `envconfig:"IMPORTER_CONCURRENT_PAGES" default:"8"`
 	}
 	TpWebsiteUrl string `envconfig:"TP_WEBSITE_URL" default:"https://tp.titanic.sh"`
 	Database     database.DatabaseConfig

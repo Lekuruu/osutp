@@ -1,4 +1,4 @@
-FROM golang:1.25-alpine AS build
+FROM golang:1.26-alpine AS build
 
 # Install C toolchain + sqlite3 headers
 RUN apk add --no-cache \
@@ -19,7 +19,7 @@ RUN go mod download
 COPY . .
 
 # Build
-RUN CGO_ENABLED=1 go build -o osutp-web ./cmd/website/main.go
+RUN CGO_ENABLED=1 go build -trimpath -ldflags="-s -w" -o osutp ./cmd/osutp
 
 FROM alpine AS web
 
@@ -27,11 +27,11 @@ FROM alpine AS web
 RUN apk add --no-cache ca-certificates sqlite-libs
 
 WORKDIR /app
-COPY --from=build /app/osutp-web /app/osutp-web
+COPY --from=build /app/osutp /app/osutp
 COPY --from=build /app/web /app/web
 
 # Create data volume
 VOLUME ["/app/.data"]
 
 # Run the compiled binary
-ENTRYPOINT ["/app/osutp-web"]
+ENTRYPOINT ["/app/osutp"]

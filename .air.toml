@@ -4,7 +4,7 @@ tmp_dir = "tmp"
 [build]
 args_bin = []
 bin = "./tmp/main"
-cmd = "go build -o ./tmp/main ./cmd/website"
+cmd = "go build -o ./tmp/main ./cmd/osutp"
 delay = 1000
 exclude_dir = [".github", ".data", "tmp", "vendor", "web/static"]
 exclude_file = []

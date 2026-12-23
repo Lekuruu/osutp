@@ -82,11 +82,7 @@ The server can be configured using environment variables. The default values are
 Finally, run the website:
 
 ```bash
-go run cmd/website/main.go
+go run ./cmd/osutp
 ```
 
 The website will be available at `http://localhost:8080` by default.
-
-### Database
-
-The SQLite database is automatically created at `./.data/osutp.db` on the first run. You'll need to import data using the provided importers (see `cmd/importers/`) to populate the database with beatmaps, players, and scores.
