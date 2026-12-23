@@ -1,20 +1,20 @@
 module github.com/Lekuruu/osutp
 
-go 1.25.0
+go 1.26.0
 
 require (
 	github.com/golang/freetype v0.0.0-20170609003504-e2365dfdc4a0
-	golang.org/x/image v0.44.0
+	golang.org/x/image v0.49.0
 )
 
 require (
 	github.com/gorilla/mux v1.8.1
 	github.com/gorilla/websocket v1.5.3
 	github.com/kelseyhightower/envconfig v1.4.0
-	github.com/mattn/go-sqlite3 v1.14.49
+	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/robloxxa/go-osr v0.0.0-20211123221033-7939beb231d2
 	github.com/xeonx/timeago v1.0.0-rc5
-	golang.org/x/text v0.40.0
+	golang.org/x/text v0.45.0
 	gorm.io/driver/sqlite v1.6.0
 	gorm.io/gorm v1.31.2
 )
